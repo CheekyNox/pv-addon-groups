@@ -23,8 +23,13 @@ import su.plo.voice.groups.util.PlayerCollector
     authors = ["KPidS", "Apehum"],
 )
 class ProxyGroupsAddon : GroupsAddon() {
-    private val playerCollector: PlayerCollector = {
-        voiceServer.playerManager.players
+    private val visibility = ProxyPlayerVisibility()
+    private val playerCollector: PlayerCollector = { viewer ->
+        voiceServer.playerManager.players.filter { target ->
+            val source = viewer?.instance as? McProxyPlayer
+            val destination = target.instance as? McProxyPlayer
+            source == null || destination == null || visibility.canSee(source, destination)
+        }
     }
 
     private val minecraftProxy
@@ -34,7 +39,7 @@ class ProxyGroupsAddon : GroupsAddon() {
     private var channelHandler: McProxyChannelHandler? = null
 
     init {
-        val commands = GroupsCommands(this, playerCollector, ProxyTargetArgument { voiceServer })
+        val commands = GroupsCommands(this, playerCollector, ProxyTargetArgument({ voiceServer }, playerCollector))
 
         McBrigadierCommandsRegisterEvent.registerListener { registry ->
             registry.register(commands.build())

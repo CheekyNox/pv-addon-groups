@@ -14,10 +14,12 @@ import su.plo.voice.groups.command.CommandArgument
 import su.plo.voice.groups.command.PlayerCandidates
 import su.plo.voice.groups.command.ProfileCandidates
 import su.plo.voice.groups.command.TargetArgument
+import su.plo.voice.groups.util.PlayerCollector
 import su.plo.voice.groups.util.extend.playerNotFoundError
 
 class ProxyTargetArgument(
     private val voiceServer: () -> PlasmoBaseVoiceServer,
+    private val playerCollector: PlayerCollector,
 ) : TargetArgument {
     override fun players(
         builder: DslCommandBuilder<McBrigadierSource>,
@@ -74,13 +76,15 @@ class ProxyTargetArgument(
 
     private fun CommandContext<McBrigadierSource>.resolve(names: List<String>): List<VoicePlayer>? {
         val sender = source.source as? McPlayer
+        val viewer = sender?.let { voiceServer().playerManager.getPlayerById(it.uuid).orElse(null) }
+        val visible = playerCollector.getVisibleOnlinePlayers(viewer).map { it.instance.uuid }.toSet()
 
         return names.map { name ->
             voiceServer()
                 .playerManager
                 .getPlayerByName(name)
                 .orElse(null)
-                ?.takeIf { sender?.canSee(it.instance) ?: true }
+                ?.takeIf { it.instance.uuid in visible && (sender?.canSee(it.instance) ?: true) }
                 ?: run {
                     source.playerNotFoundError()
                     return null

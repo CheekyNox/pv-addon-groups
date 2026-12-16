@@ -7,7 +7,9 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
-evaluationDependsOn(":client")
+if (providers.gradleProperty("serverOnly").orNull != "true") {
+    evaluationDependsOn(":client")
+}
 
 allprojects {
     repositories {

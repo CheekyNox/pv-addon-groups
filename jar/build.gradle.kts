@@ -74,6 +74,13 @@ sourceSets {
 tasks {
     processResources {
         dependsOn(":common:crowdinDownload")
+
+        filesMatching("velocity-plugin.json") {
+            // TAB stays optional, but Velocity must expose its classes and load it first.
+            filter { line: String ->
+                line.replace("\"dependencies\": [", "\"dependencies\": [{ \"id\": \"tab\", \"optional\": true },")
+            }
+        }
     }
 
     jar {
