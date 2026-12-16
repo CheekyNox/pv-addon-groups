@@ -21,6 +21,8 @@ plugins {
 include("api", "common", "server", "proxy", "jar")
 
 stonecutter {
+    if (providers.gradleProperty("serverOnly").orNull == "true") return@stonecutter
+
     create("client") {
         fun target(
             name: String,

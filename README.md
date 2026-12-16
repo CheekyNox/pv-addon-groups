@@ -28,6 +28,18 @@ You can install this add-on as either (Paper, Fabric, NeoForge) OR (Bungee, Velo
 
 If you install it as a Bungee or Velocity plugin then groups will work for players an all servers.
 
+On Velocity with NEZNAMY/TAB and TAB-Bridge already installed, Groups uses TAB's runtime
+visibility check (verified against TAB 6.2.1). This respects backend vanish state and
+`tab.seevanished` across backends, independently of Layout. No additional bridge is required.
+The filter applies to group presence, invite search and `/groups invite`, including manually typed names.
+This optional integration uses TAB implementation methods and may need updating for future TAB versions.
+If TAB is absent or its visibility check is unavailable, Groups checks the viewer's TAB entries
+for players on the same backend, in addition to the proxy visibility API. This fallback requires
+the vanish plugin to remove the real TAB entry and cannot determine vanish on other backends.
+
+To build only the server/proxy plugin without configuring client mods, run
+`./gradlew -PserverOnly=true :jar:build :proxy:test` with JDK 21 or newer.
+
 Players can talk while beeing on different servers.
 
 ## Basic usage
